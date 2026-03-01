@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senior Year Bucket List 🎓</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --pink: #ff8b94;
+            --soft-green: #d1ffd1;
+            --cream: #fffaf0;
+            --brown: #5d473a;
+        }
+
+        body {
+            background-color: var(--cream);
+            font-family: 'Quicksand', sans-serif;
+            color: var(--brown);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        h1 {
+            font-family: 'Caveat', cursive;
+            font-size: 4rem;
+            margin-bottom: 5px;
+            color: var(--pink);
+        }
+
+        #countdown {
+            font-weight: bold;
+            color: #ffb3ba;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+        }
+
+        /* Input Section */
+        .input-container {
+            margin-bottom: 50px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            padding: 12px;
+            border: 2px solid #ffe4e1;
+            border-radius: 10px;
+            outline: none;
+            font-family: 'Quicksand', sans-serif;
+            width: 200px;
+        }
+
+        button {
+            background-color: var(--pink);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        /* The Grid */
+        #bucket-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* The Cards */
+        .card {
+            background: white;
+            padding: 20px 20px 40px 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .emoji {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .task-text {
+            font-family: 'Caveat', cursive;
+            font-size: 1.6rem;
+            line-height: 1.2;
+        }
+
+        /* Completed State */
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.7;
+            background-color: var(--soft-green) !important;
+            transform: rotate(0deg) scale(0.95) !important;
+        }
+
+        footer {
+            margin-top: 50px;
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>The Last Hurrah</h1>
+    <div id="countdown">Loading countdown...</div>
+
+    <div class="input-container">
+        <input type="text" id="todo-input" placeholder="Add a memory...">
+        <button onclick="addItem()">Add to List</button>
+    </div>
+
+    <div id="bucket-grid">
+        </div>
+
+    <footer>Click a card to mark it as done! ✨</footer>
+
+    <script>
+        // 1. COUNTDOWN LOGIC (Set your graduation date here!)
+        const graduationDate = new Date("May 22, 2026 10:00:00").getTime();
+
+        setInterval(function() {
+            const now = new Date().getTime();
+            const distance = graduationDate - now;
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+            if (distance < 0) {
+                document.getElementById("countdown").innerHTML = "WE GRADUATED! 🎓🥂";
+            } else {
+                document.getElementById("countdown").innerHTML = `✨ ${days} days and ${hours} hours until we're alumni! ✨`;
+            }
+        }, 1000);
+
+        // 2. BUCKET LIST LOGIC
+        const input = document.getElementById('todo-input');
+        const grid = document.getElementById('bucket-grid');
+        const emojis = ['🥂', '🎓', '🍕', '🌅', '📚', '💃', '🚲', '🍦', '🎈', '📷'];
+
+        // Load items from local storage so they stay when you refresh
+        window.onload = () => {
+            const savedItems = JSON.parse(localStorage.getItem('mySeniorList')) || [];
+            savedItems.forEach(item => createCard(item.text, item.done));
+        };
+
+        function addItem() {
+            const text = input.value;
+            if (text === '') return;
+
+            createCard(text, false);
+            saveAll();
+            input.value = '';
+        }
+
+        function createCard(text, isDone) {
+            const card = document.createElement('div');
+            card.className = 'card' + (isDone ? ' completed' : '');
+            
+            // Randomly tilt each card
+            const randomRotation = Math.floor(Math.random() * 10) - 5;
+            card.style.transform = `rotate(${randomRotation}deg)`;
+
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            card.innerHTML = `
+                <span class="emoji">${randomEmoji}</span>
+                <div class="task-text">${text}</div>
+            `;
+
+            // Toggle completion on click
+            card.onclick = function() {
+                this.classList.toggle('completed');
+                saveAll();
+            };
+            
+            grid.appendChild(card);
+        }
+
+        function saveAll() {
+            const items = [];
+            document.querySelectorAll('.card').forEach(card => {
+                items.push({
+                    text: card.querySelector('.task-text').innerText,
+                    done: card.classList.contains('completed')
+                });
+            });
+            localStorage.setItem('mySeniorList', JSON.stringify(items));
+        }
+
+        // Allow pressing "Enter" to add items
+        input.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                addItem();
+            }
+        });
+    </script>
+</body>
+</html>
